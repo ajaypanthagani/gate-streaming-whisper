@@ -1024,3 +1024,18 @@ Not changed, with reasons: 5 (all-213 primary was the protocol; held-out within 
 9 (AMI is the conversational test), 15 (already split policy vs system level; the critique's "beam-5
 GATE ran out of memory" is wrong, that was SimulStreaming), 20 (conclusion already scoped).
 Needs new experiments, frozen: 2, 11, 12, 16, 17, 18, 19, and commit-revision rates (1, 4).
+
+### Second external review (162 points, 10 Dec 2026), checked before acting. Freeze kept.
+Most points repeat the first review (already handled) or need new experiments (listed in Limitations).
+New measurement: GATE's gap detector costs 0.09% of real time on one CPU thread (scripts/detector_cost.py
+-> results/detector-cost.txt; 40 streams, 1.02 h), vs SimulStreaming's VAD 1.8%: the uncharged detector
+does not affect the compute comparison (point 79). Text changes: contributions name the new element
+(decoding at short inter-word gaps; commit rules adapt LocalAgreement and AlignAtt's edge criterion)
+(points 2, 4, 5, 161); output is committed words only, never revised (139-145); Holm p_H confirmatory,
+unadjusted p descriptive (55, 56); word probability = arithmetic mean of token probabilities (29, 30);
+Limitations list extended (interim-hypothesis changes, commit-type shares, confidence calibration).
+Not changed: points already handled (held-out reporting, non-inferiority bound, paired-word latency,
+gap-metric variants, SimulStreaming policy vs system level, AMI as conversational test, scope wording),
+point 11 (both window-test arms use identical 4 s windows, so context length is controlled), and
+reproducibility points 147-153 (configs, per-stream runs.jsonl, scripts per table, and the 21 re-runs in
+results/ablation-small-testclean/runs.contended.jsonl are all in the repository).

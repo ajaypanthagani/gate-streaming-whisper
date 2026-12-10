@@ -134,6 +134,7 @@ points), so expect small differences; run nothing else on the machine.
 | Gap-window test (Section 4) | - | `scripts/explore/gap_cut_online.py` |
 | Noise and reverberation (Section 8) | - | `scripts/explore/gap_cut_noise.py` |
 | Paired-word latency, gap-metric variants | - | `scripts/review_checks.py` |
+| Gap-detector CPU cost | - | `scripts/detector_cost.py` |
 
 `configs/pilot*.toml`, `edge.toml`, `gap*.toml`, `pause*.toml` and
 `control.toml` are the development runs on 20 test-clean streams, kept for the

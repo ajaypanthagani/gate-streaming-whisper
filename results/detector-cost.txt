@@ -1,0 +1,2 @@
+40 streams, 1.02 h audio, 1006 gaps
+detector time 3.30 s = 0.090% of real time (best of 3, one CPU thread)

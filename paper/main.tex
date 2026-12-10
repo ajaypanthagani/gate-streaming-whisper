@@ -66,12 +66,10 @@ used in Simul-Whisper and
 SimulStreaming~\cite{wang2024simulwhisper,machacek2025simulstreaming}, commit
 a word from one decode once it is aligned far enough from the buffer end.
 
-The families trade off word error rate (WER), latency and compute. Agreement
-makes a word wait one extra decode, and every decode re-processes the buffer.
-Single-decode commits are fast but lock in mistakes a later decode would fix:
-words the buffer cuts in half, and, when a whole hypothesis is committed at a
-pause, phrases Whisper invents in silence. Attention-based commits need the
-model's cross-attention weights.
+Agreement makes a word wait one extra decode, and every decode re-processes the
+buffer. Single-decode commits are fast but lock in mistakes a later decode would
+fix: words the buffer cuts in half and, with pause commits, phrases Whisper
+invents in silence.
 
 Our starting observation: Whisper ends a 4\,s window with the right word more
 often when the window ends in a gap between words (90\% vs 67\% for a random
@@ -79,16 +77,18 @@ cut, \S\ref{sec:gate}), and an online energy detector finds a gap of at least
 150\,ms every 3.5\,s on test-clean. \gate{} decodes at gaps and commits
 confident words before them, falling back to edge commits and agreement.
 
-\textbf{Contributions.} (1) \gate{}, a training-free commit policy that needs only
-word timestamps and probabilities, so it runs on CTranslate2/faster-whisper,
-which lacks the per-step cross-attention AlignAtt needs. (2) A
+\textbf{Contributions.} (1) \gate{}, a training-free decode-scheduling and commit
+policy that needs only word timestamps and probabilities, so it runs on
+CTranslate2/faster-whisper, which lacks the per-step cross-attention AlignAtt
+needs. Its new element is decoding at short inter-word gaps; its commit rules
+adapt LocalAgreement and AlignAtt's edge criterion. (2) A
 computation-aware, paired comparison on all of test-clean (193 streams held
 out from design, reported separately). (3)
 Full-test ablations of pause commits and gap timing. (4) A second-engine
 comparison with SimulStreaming, specified before any run, and (5) checks on
 noise and AMI meetings (deviations stated). They bound the claim: \gate{} is
-the cheapest operating point among the internals-free policies we tested, and
-its latency gain over LA 1\,s holds for read speech, not meetings.
+the cheapest internals-free policy we tested, and its latency gain over LA
+1\,s holds for read speech, not meetings.
 
 \section{Related work}
 
@@ -127,16 +127,17 @@ only when the engine is idle. A decode keeps the engine busy for the
 \emph{measured} wall-clock time of the recogniser call (features, encoder,
 beam search, fallbacks, word alignment), and its committed words are emitted
 when it finishes; audio arriving meanwhile waits, so queueing is modelled.
-Policy logic and VADs are not charged. The \textbf{word latency} is
+Policy logic and VADs are not charged (\gate{}'s detector takes 0.09\% of real
+time on one CPU thread). Only committed words, never revised, are shown. The
+\textbf{word latency} is
 the emission time minus the end time of the word in the reference, for every
 reference word recognised correctly (an exact match in the edit-distance
 alignment; 95.9--96.6\% of words); means are pooled over words. The
 \textbf{load} (compute) is the total recogniser time divided by the audio
 duration, a real-time factor.
 
-\textbf{Reference timings.} Whisper large-v3-turbo word times are transferred
-to the reference words by edit-distance alignment, unmatched words
-interpolated (\S\ref{sec:limits} discusses the bias).
+\textbf{Reference timings} are Whisper large-v3-turbo's, moved to the reference
+words by edit-distance alignment (\S\ref{sec:limits}).
 
 \textbf{Recogniser.} faster-whisper~\cite{fasterwhisper} 1.2.1 with small.en
 weights in int8 and float32 compute, beam 5, Whisper's default temperature
@@ -144,12 +145,13 @@ fallback and thresholds, word timestamps on, no conditioning on previous text,
 no built-in VAD, seed 0 per stream, on an NVIDIA GTX 1650 Ti (4\,GB). A call
 costs about $0.23\,\text{s} + 0.045\,\text{s}$ per second of buffer (inputs are
 padded to 30\,s). No policy uses a text prompt (in pilots it caused insertions
-in short windows; for LA it made no significant difference). WER uses Whisper's
-English normaliser.
+in short windows; for LA it made no significant difference). Word error rate
+(WER) uses Whisper's English normaliser.
 
 \textbf{Statistics.} 95\% CIs and two-sided $p$-values come from a paired
 bootstrap over the 40 test-clean speakers~\cite{efron1993bootstrap} (10{,}000
-resamples, WER from pooled counts), since a speaker's streams are correlated.
+resamples, WER from pooled counts), as a speaker's streams are correlated;
+Holm-adjusted $p_H$ are confirmatory, unadjusted $p$ descriptive.
 
 \section{GATE}
 \label{sec:gate}
@@ -157,7 +159,7 @@ resamples, WER from pooled counts), since a speaker's streams are correlated.
 \textbf{Why gaps.} On the design streams we decoded 4\,s windows ending
 (a) at a random time or (b) where \gate{}'s online detector would decode,
 150\,ms into a gap. The last hypothesis word was one of the last two reference
-words (two, allowing for imprecise reference boundaries) in 67.0\% of windows
+words (allowing for imprecise reference boundaries) in 67.0\% of windows
 for (a) ($n{=}285$) and 89.7\% for (b) ($n{=}273$). On the 40 streams of
 \S\ref{sec:robust}, gap cuts also win on the exact last word (48 vs 31\%) and
 on it occurring in the window at all (94 vs 71\%).
@@ -184,8 +186,8 @@ $C$, and the previous hypothesis $H_{\text{prev}}$.
   still in the buffer. Then commit the longest prefix of $H$ that agrees word by
   word (case and punctuation ignored) with $H_{\text{prev}}$, as in
   LocalAgreement-2, and continue while each next word passes either
-  \emph{edge}: probability $p \ge 0.5$ (faster-whisper's mean token
-  probability, uncalibrated) and it ends at least 0.5\,s before the
+  \emph{edge}: probability $p \ge 0.5$ (faster-whisper's arithmetic mean of the
+  word's token probabilities, uncalibrated) and it ends at least 0.5\,s before the
   decode end; or
   \emph{gap} (gap decodes only): $p \ge 0.5$ and it starts at least 20\,ms
   before $t_g$. Stop at the first word that fails. A whole hypothesis is never
@@ -299,27 +301,25 @@ compute, as trimming at committed gaps shortens the buffer. Its tail is longer
 from LA 1\,s (+0.11 [$-0.02$, +0.25]), with more substitutions (+0.11 [+0.04,
 +0.17]); we do not claim equivalence, but the CI bounds its cost at 0.25 points.
 Latency is 0.44\,s and compute 62\% lower: LA 1\,s decodes twice as often, over
-longer buffers, and in silence. Over the 50.6k words both recognised, \gate{} is
-also 0.44\,s faster [0.32, 0.56], so this is not a word-selection effect.
-Commits are final, so WER counts irreversible errors: \gate{}'s committed text
-is within +0.03 [$-0.17$, +0.23] of offline decoding. Against
+longer buffers, and in silence. On the 50.6k words both recognised it is also
+0.44\,s [0.32, 0.56]: not a word-selection effect. As commits are final, WER
+counts irreversible errors; \gate{} is within +0.03 [$-0.17$, +0.23] of
+offline. Against
 LA 2\,s, \gate{} is 2.0\,s faster with 35\% less compute but 0.17 points worse
 ($p{=}.01$; .11 after Holm): a faster operating point, not a better one.
 
 \textbf{Pause commits and insertions.} Removing pause commits (and the 2\,s
 context kept after them) from Edge+pause lowers WER by 0.29 points [$-0.46$,
 $-0.12$] ($p_H{=}.006$), mostly insertions ($-0.22$ [$-0.36$, $-0.10$]), at +0.62\,s latency
-and +24\% compute. This Edge policy is not significantly different from LA
-1\,s in WER or latency, with 36\% less compute; \gate{}'s WER is not
-significantly different from Edge's (+0.09) at 0.60\,s lower latency and 40\%
-less compute.
+and +24\% compute. Edge is not significantly different from LA 1\,s in WER or
+latency, at 36\% less compute; \gate{} is not significantly different from
+Edge in WER (+0.09), at 0.60\,s lower latency and 40\% less compute.
 
-\textbf{Gaps at matched latency.} Without the gap detector, decoding every 2\,s
-with trimming beyond 5\,s has similar latency (2.39 vs 2.28\,s, n.s.) but 0.25
-points higher WER [+0.09, +0.41], mostly deletions, also held out. Every 3\,s
-with 15\,s trimming is 0.12 points more accurate than \gate{} (n.s.; $p{=}.048$
-held out) but 1.23\,s slower at higher load: gap timing buys latency per unit
-of compute, not accuracy.
+\textbf{Gaps at matched latency.} No gaps, 2\,s has similar latency (2.39 vs
+2.28\,s, n.s.) but 0.25 points higher WER [+0.09, +0.41], mostly deletions,
+also held out. No gaps, 3\,s is 0.12 points more accurate than \gate{} (n.s.;
+$p{=}.048$ held out) but 1.23\,s slower at higher load: gap timing buys
+latency per unit of compute, not accuracy.
 
 \section{SimulStreaming comparison}
 \label{sec:simul}
@@ -332,7 +332,7 @@ fallback) with its Silero VAD; with no truncation detector (CIF) for small.en,
 a possibly truncated last word is never trimmed. \gate{} and LA 1\,s keep beam
 5 and fallback. Whisper time is charged, including attention processing; VADs
 are not (SimulStreaming's used 1.8\% of real time). Without Triton (Windows),
-word timestamps and the attention filter use slower fallbacks. Holm is over
+word timing and attention filtering use slower code. Holm is over
 four WER tests. \emph{Deviations:} SimulStreaming beam 5, the planned primary,
 ran out of memory or at load 2.45 in a smoke test; greedy \gate{} was added post
 hoc; medians were added; SimulStreaming was re-run after we fixed an emit-time
@@ -444,17 +444,17 @@ re-implementation; we did not run Whisper-Streaming's VAD mode or LA with
 silence skipping. Dev-clean selection used 20 streams. Measured compute makes
 runs non-deterministic (WER varied by up to 0.1); each ran once except
 SimulStreaming. A gap decode returning no words can trim untranscribed audio
-(likely 16 words, 0.03\%). Not measured: revision rates, gap precision and
-recall, full runs under noise, buffer-rule sweeps, ablations of the agreement
-and confidence gates, a live run.
+(likely 16 words, 0.03\%). Not measured: interim-hypothesis changes,
+commit-type shares, confidence calibration, gap precision/recall, full noise
+runs, buffer-rule sweeps, gate ablations, a live run.
 
 \section{Conclusion}
 
 Without model internals, \gate{} is not significantly less accurate than LA
 1\,s on read speech at lower latency and compute; in meetings it is faster than
 LA 2\,s but slower than LA 1\,s; with cross-attention, SimulStreaming is faster.
-Next: adaptive fallback, voicing-, dip-based and per-speaker gaps.
-Code and logs: \url{https://github.com/ajaypanthagani/gate-streaming-whisper}.
+Next: adaptive fallback, better gaps. Code and logs:
+\url{https://github.com/ajaypanthagani/gate-streaming-whisper}.
 
 \bibliographystyle{unsrt}
 \bibliography{refs}
