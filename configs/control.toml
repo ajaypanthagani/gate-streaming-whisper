@@ -1,0 +1,49 @@
+# Control for the hybrid (configs/gapedge.toml): the same policy with gap
+# timing switched off. Decodes every max_wait_s, commits by agreement + edge
+# rule (conf 0.5, 0.5 s), no pause commits, no gap commits. If these match the
+# hybrid, its gain came from dropping pause commits, not from gap timing.
+# max_buffer_s = 5 bounds the buffer like the hybrid's trimming (~6 s average).
+
+[run]
+name = "pilot-small-control"
+output_dir = "results"
+save_text = true
+
+[data]
+source = "librispeech"
+root = "data"
+split = "test-clean"
+alignments = "data/alignments/test-clean.json"
+max_stream_s = 120
+max_streams = 20
+
+[asr]
+backend = "faster-whisper"
+model = "small.en"
+device = "cuda"
+compute_type = "int8_float32"
+beam_size = 5
+temperature_fallback = true
+
+[sim]
+block_s = 0.02
+compute = "measured"
+normalizer = "whisper"
+
+[[policy]]
+name = "gap_agreement"
+use_gaps = false
+max_wait_s = 3.0
+conf = 0.5
+edge_s = 0.5
+max_buffer_s = [15.0, 5.0]
+use_prompt = false
+
+[[policy]]
+name = "gap_agreement"
+use_gaps = false
+max_wait_s = 2.0
+conf = 0.5
+edge_s = 0.5
+max_buffer_s = 5.0
+use_prompt = false

@@ -1,0 +1,65 @@
+# Pilot: 20 long-form streams from test-clean with Whisper small.en.
+# About 40 minutes of audio per policy config. Run it on the GTX 1650 Ti or Colab;
+# scale up (full split, test-other, more models) once the pipeline looks right.
+
+[run]
+name = "pilot-small"
+output_dir = "results"
+save_text = true
+
+[data]
+source = "librispeech"
+root = "data"
+split = "test-clean"
+alignments = "data/alignments/test-clean.json"
+max_stream_s = 120
+max_streams = 20
+
+[asr]
+backend = "faster-whisper"
+model = "small.en"           # tiny.en, base.en, small.en, medium.en, large-v3-turbo
+device = "cuda"              # "cpu" works but is slow; then compute_type = "int8"
+# GTX 16xx has no tensor cores: int8_float32 decodes 4-5x faster than float16
+# (small.en, beam 5: 0.30 s vs 1.26 s per 1 s chunk). Use float16 on RTX / T4.
+compute_type = "int8_float32"
+beam_size = 5
+temperature_fallback = true  # stock Whisper; off lets short windows loop
+
+[sim]
+block_s = 0.02
+compute = "measured"         # also run "zero" to separate algorithmic from compute latency
+normalizer = "whisper"
+
+# Offline reference: one chunk longer than any stream, so the whole stream is
+# decoded at the end (faster-whisper's own 30 s windowing). Best-case WER.
+[[policy]]
+name = "fixed"
+chunk_s = 10000.0
+
+# Baseline: independent fixed chunks, with and without the previous text as prompt.
+[[policy]]
+name = "fixed"
+chunk_s = [1.0, 2.0, 3.0, 5.0, 10.0]
+use_prompt = [false, true]
+
+# Overlap: re-decode some left context, keep words whose midpoint is in the new chunk.
+[[policy]]
+name = "fixed"
+chunk_s = [1.0, 2.0, 3.0]
+left_ctx_s = [1.0, 2.0]
+use_prompt = true
+
+# VAD segmentation; short max_segment_s with min_energy is the adaptive candidate.
+[[policy]]
+name = "vad"
+min_silence_s = [0.2, 0.3, 0.5]
+max_segment_s = [3.0, 6.0, 15.0]
+force_cut = ["hard", "min_energy"]
+search_s = 1.0
+use_prompt = true
+
+# Whisper-Streaming style re-decoding with LocalAgreement-n.
+[[policy]]
+name = "local_agreement"
+min_chunk_s = [0.5, 1.0, 2.0]
+n = [2]

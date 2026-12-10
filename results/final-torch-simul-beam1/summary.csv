@@ -1,0 +1,2 @@
+policy,family,streams,wer,sub,del,ins,ref_words,lat_mean,lat_p50,lat_p90,lat_p99,lat_max,lat_coverage,rtf,decode_ratio,decodes_per_min,audio_s
+simulstreaming(),simulstreaming,213,0.03293645535595979,1329,228,183,52829,1.8724833866066848,1.539,2.175,3.14,155.017,0.9639759586122946,0.4103816377140601,8.649377919936173,50.59406307062133,19452.48

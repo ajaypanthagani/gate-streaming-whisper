@@ -1,0 +1,69 @@
+# Ablations on ALL of LibriSpeech test-clean (same streams, ASR and simulator
+# settings as configs/final_test.toml; results compared paired against
+# results/final-small-testclean). Set up 8 Dec 2026 after the paper review.
+#
+# 1. Edge without pause commits: the Edge+pause baseline with pause_s = inf
+#    (no pause commit, no buffer restart; LocalAgreement's 15 s trimming).
+#    Tests whether Edge+pause's extra insertions come from pause commits.
+# 2. GATE without gap timing: gap_agreement(use_gaps=false), same commit rules
+#    (agreement + edge, conf 0.5, 0.5 s), no gap commits, no gap trimming.
+#    a) every 2 s, buffer <= 5 s: about GATE's decode rate and latency on the
+#       pilot (matched operating point);
+#    b) every 3 s, buffer <= 15 s: GATE's own fallback interval.
+#    Tests whether gap timing adds anything beyond the commit rules.
+# Settings were fixed before running (same as the 20-stream pilot control).
+
+[run]
+name = "ablation-small-testclean"
+output_dir = "results"
+save_text = true
+
+[data]
+source = "librispeech"
+root = "data"
+split = "test-clean"
+alignments = "data/alignments/test-clean.json"
+max_stream_s = 120
+
+[asr]
+backend = "faster-whisper"
+model = "small.en"
+device = "cuda"
+compute_type = "int8_float32"
+beam_size = 5
+temperature_fallback = true
+
+[sim]
+block_s = 0.02
+compute = "measured"
+normalizer = "whisper"
+
+# 1. Edge without pause commits
+[[policy]]
+name = "pause_agreement"
+min_chunk_s = 2.0
+pause_s = inf
+keep_s = 2.0
+conf = 0.5
+conf_edge_s = 0.5
+use_prompt = false
+
+# 2a. GATE without gap timing, matched decode rate
+[[policy]]
+name = "gap_agreement"
+use_gaps = false
+max_wait_s = 2.0
+conf = 0.5
+edge_s = 0.5
+max_buffer_s = 5.0
+use_prompt = false
+
+# 2b. GATE without gap timing, GATE's fallback interval
+[[policy]]
+name = "gap_agreement"
+use_gaps = false
+max_wait_s = 3.0
+conf = 0.5
+edge_s = 0.5
+max_buffer_s = 15.0
+use_prompt = false

@@ -1,0 +1,61 @@
+# Gap-timed decoding + edge commits, without pause commits. Error analysis
+# (scripts/explore/error_location.py): edge commits' extra WER over
+# LocalAgreement is ~half insertions that come with pause commits (pause-only
+# config: 0.57% insertions; gap policy without them: 0.32%, LA: 0.34%) and
+# ~half substitutions from single-decode commits. This keeps edge commits for
+# latency, replaces pause commits by confidence-gated gap commits, and trims
+# the buffer at committed gaps for GPU. Target: WER below edge 2 s conf 0.5
+# (2.69%) at its latency (2.27 s) and load (0.34). Same 20 streams, model, GPU.
+
+[run]
+name = "pilot-small-gapedge"
+output_dir = "results"
+save_text = true
+
+[data]
+source = "librispeech"
+root = "data"
+split = "test-clean"
+alignments = "data/alignments/test-clean.json"
+max_stream_s = 120
+max_streams = 20
+
+[asr]
+backend = "faster-whisper"
+model = "small.en"
+device = "cuda"
+compute_type = "int8_float32"
+beam_size = 5
+temperature_fallback = true
+
+[sim]
+block_s = 0.02
+compute = "measured"
+normalizer = "whisper"
+
+[[policy]]
+name = "gap_agreement"
+gap_s = 0.15
+max_wait_s = 2.0
+trim_keep_s = 2.0
+conf = 0.5
+edge_s = [0.5, 1.0]
+use_prompt = false
+
+[[policy]]
+name = "gap_agreement"
+gap_s = 0.15
+max_wait_s = 3.0
+trim_keep_s = 2.0
+conf = 0.5
+edge_s = 0.5
+use_prompt = false
+
+[[policy]]
+name = "gap_agreement"
+gap_s = 0.15
+max_wait_s = 2.0
+trim_keep_s = 2.0
+conf = 0.8
+edge_s = 0.5
+use_prompt = false

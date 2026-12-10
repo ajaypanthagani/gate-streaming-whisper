@@ -1,0 +1,42 @@
+# Synthetic audio + oracle recogniser: runs in seconds with no downloads or GPU.
+# The oracle returns the exact reference words inside each window and mangles
+# words cut by a window edge, so the numbers show what each policy does at its
+# boundaries, not how Whisper behaves.
+
+[run]
+name = "demo"
+output_dir = "results"
+
+[data]
+source = "synthetic"
+n_streams = 5
+n_words = 120
+
+[asr]
+backend = "oracle"
+
+[sim]
+block_s = 0.02
+compute = "linear:0.05,0.05"   # 50 ms per call + 0.05 s per decoded second (RTF 0.05)
+normalizer = "basic"
+
+[[policy]]
+name = "fixed"
+chunk_s = [0.5, 1.0, 2.0, 4.0]
+
+[[policy]]
+name = "fixed"
+chunk_s = [0.5, 1.0, 2.0]
+left_ctx_s = [0.5, 1.0]
+
+[[policy]]
+name = "vad"
+min_silence_s = [0.2, 0.4]
+max_segment_s = [2.0, 5.0, 15.0]
+force_cut = ["hard", "min_energy"]
+search_s = 0.8
+
+[[policy]]
+name = "local_agreement"
+min_chunk_s = [0.5, 1.0, 2.0]
+n = [2, 3]

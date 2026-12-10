@@ -1,0 +1,64 @@
+# Second run of the proposed policy after fixing two bugs found in the first
+# (configs/pause.toml): de-duplication swallowed new words after a pause
+# commit, and short near-silent windows made Whisper invent text. Same 20
+# streams, model and GPU as configs/pilot.toml. Run alone: compute is measured.
+# Exploratory: final hyper-parameters must be tuned on dev-clean, not here.
+
+[run]
+name = "pilot-small-pause2"
+output_dir = "results"
+save_text = true
+
+[data]
+source = "librispeech"
+root = "data"
+split = "test-clean"
+alignments = "data/alignments/test-clean.json"
+max_stream_s = 120
+max_streams = 20
+
+[asr]
+backend = "faster-whisper"
+model = "small.en"
+device = "cuda"
+compute_type = "int8_float32"
+beam_size = 5
+temperature_fallback = true
+
+[sim]
+block_s = 0.02
+compute = "measured"
+normalizer = "whisper"
+
+# Baseline with the fixed de-duplication, so gains are not credited to the fix.
+[[policy]]
+name = "local_agreement"
+min_chunk_s = 1.0
+n = 2
+dedup = "overlap"
+
+# Pause commits: restart with no audio (keep_s=0) or 2 s of audio context,
+# with and without the text prompt.
+[[policy]]
+name = "pause_agreement"
+min_chunk_s = 1.0
+pause_s = 0.4
+keep_s = [0.0, 2.0]
+use_prompt = [true, false]
+
+# Shorter pauses with audio context.
+[[policy]]
+name = "pause_agreement"
+min_chunk_s = 1.0
+pause_s = 0.2
+keep_s = 2.0
+
+# Edge commits (AlignAtt-style single-decode commits) on top.
+[[policy]]
+name = "pause_agreement"
+min_chunk_s = [1.0, 2.0]
+pause_s = 0.4
+keep_s = 2.0
+conf = 0.0
+conf_edge_s = 0.5
+use_prompt = [true, false]

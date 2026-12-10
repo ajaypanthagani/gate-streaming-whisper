@@ -1,0 +1,57 @@
+# Proposed policies (pause_agreement) on the same 20 pilot streams and model as
+# configs/pilot.toml, so the rows are directly comparable with its
+# local_agreement and vad rows. Run it alone on the GPU: compute is measured.
+# Exploratory: final hyper-parameters must be tuned on dev-clean, not here.
+
+[run]
+name = "pilot-small-pause"
+output_dir = "results"
+save_text = true
+
+[data]
+source = "librispeech"
+root = "data"
+split = "test-clean"
+alignments = "data/alignments/test-clean.json"
+max_stream_s = 120
+max_streams = 20
+
+[asr]
+backend = "faster-whisper"
+model = "small.en"
+device = "cuda"
+compute_type = "int8_float32"
+beam_size = 5
+temperature_fallback = true
+
+[sim]
+block_s = 0.02
+compute = "measured"
+normalizer = "whisper"
+
+# A. LocalAgreement + pause commits (close to Whisper-Streaming's VAD-controller
+#    mode), with and without confidence commits.
+[[policy]]
+name = "pause_agreement"
+min_chunk_s = [1.0, 2.0]
+pause_s = [0.2, 0.4]
+conf = [false, 0.9]
+conf_edge_s = 0.3
+
+# B. Edge commits: a word is committed from a single decode once its end is
+#    conf_edge_s before the buffer end (Whisper's word times come from
+#    cross-attention, so this is AlignAtt's criterion applied after decoding).
+#    conf = 0.0 means edge only; 0.5 also requires word probability >= 0.5.
+[[policy]]
+name = "pause_agreement"
+min_chunk_s = [1.0, 2.0]
+pause_s = 0.2
+conf = [0.0, 0.5]
+conf_edge_s = [0.5, 1.0]
+
+# C. Ablation: pause commits without the silence skip.
+[[policy]]
+name = "pause_agreement"
+min_chunk_s = 1.0
+pause_s = 0.4
+skip_silence = false

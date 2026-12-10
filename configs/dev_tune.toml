@@ -1,0 +1,64 @@
+# Tune GATE on dev-clean (20 long-form streams), so test-clean results are not
+# chosen on the test set. Selection rule, fixed before running:
+#   among GATE settings whose dev mean latency AND GPU load are no higher than
+#   edge commits' (pause_agreement below) on dev, take the lowest dev WER;
+#   ties (within 0.05 WER) go to the lower GPU load.
+# Baselines are run on the same dev streams for that comparison.
+
+[run]
+name = "dev-small-tune"
+output_dir = "results"
+save_text = true
+
+[data]
+source = "librispeech"
+root = "data"
+split = "dev-clean"
+alignments = "data/alignments/dev-clean.json"
+max_stream_s = 120
+max_streams = 20
+
+[asr]
+backend = "faster-whisper"
+model = "small.en"
+device = "cuda"
+compute_type = "int8_float32"
+beam_size = 5
+temperature_fallback = true
+
+[sim]
+block_s = 0.02
+compute = "measured"
+normalizer = "whisper"
+
+# Baselines
+[[policy]]
+name = "local_agreement"
+min_chunk_s = [1.0, 2.0]
+n = 2
+dedup = "overlap"
+use_prompt = false
+
+[[policy]]
+name = "pause_agreement"
+min_chunk_s = 2.0
+pause_s = 0.4
+keep_s = 2.0
+conf = 0.5
+conf_edge_s = 0.5
+use_prompt = false
+
+# GATE grid: fallback wait x confidence
+[[policy]]
+name = "gate"
+max_wait_s = [2.0, 3.0, 4.0]
+conf = [0.5, 0.8]
+
+# Wider edge margin and shorter gaps at the pilot's setting
+[[policy]]
+name = "gate"
+edge_s = 1.0
+
+[[policy]]
+name = "gate"
+gap_s = 0.1

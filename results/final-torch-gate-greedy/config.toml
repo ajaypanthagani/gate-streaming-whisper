@@ -1,0 +1,39 @@
+# POST-HOC addition (decided after the pilot, 8 Dec 2026): GATE with greedy
+# decoding on PyTorch, to match SimulStreaming greedy (beam 5 does not fit).
+# Only beam_size changes; temperature fallback (best-of 5) and everything
+# else as in torch_final_policies.toml.
+# SimulStreaming comparison, full test-clean run (PLAN.md, pre-registration 8 Dec 2026).
+# GATE and LA 1 s on PyTorch Whisper (openai-whisper), fp32 like
+# SimulStreaming's default, otherwise the final run's decoding settings.
+# GATE keeps its dev-clean settings. Run in .venv-torch:
+#   .venv-torch/Scripts/sasr-run configs/torch_pilot_policies.toml
+
+[run]
+name = "final-torch-gate-greedy"
+output_dir = "results"
+save_text = true
+
+[data]
+source = "librispeech"
+root = "data"
+split = "test-clean"
+alignments = "data/alignments/test-clean.json"
+max_stream_s = 120
+
+[sim]
+block_s = 0.02
+compute = "measured"
+normalizer = "whisper"
+
+[asr]
+backend = "openai-whisper"
+model = "small.en"
+device = "cuda"
+fp16 = false
+beam_size = 1
+best_of = 5
+temperature_fallback = true
+download_root = "models/whisper"
+
+[[policy]]
+name = "gate"

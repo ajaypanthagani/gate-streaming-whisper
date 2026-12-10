@@ -1,0 +1,36 @@
+__pycache__/
+*.egg-info/
+.venv/
+.venv-torch/
+.pytest_cache/
+*.tar.gz
+
+# Downloaded data and model weights (fetched by the commands in README.md)
+data/*
+!data/ami/
+data/ami/*
+!data/ami/download.sh
+!data/ami/download_mix.sh
+!data/ami/test_meetings.txt
+!data/ami/sizes.txt
+models/
+third_party/
+
+# Results: run logs are published; these are not
+results/main-before-simulfix.tex
+results/demo/
+results/edge-trace/
+results/edge-trace.log
+results/ami-ihm-entitybug/
+results/pilot-small-buggy.log
+
+# Paper build products (main.pdf is kept)
+paper/*.aux
+paper/*.log
+paper/*.blg
+paper/*.bbl
+paper/*.out
+paper/arxiv/
+
+# Private posting checklist
+paper/ARXIV.md

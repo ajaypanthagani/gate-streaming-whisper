@@ -1,0 +1,30 @@
+loading {'backend': 'simulstreaming', 'repo': 'third_party/SimulStreaming', 'model_path': 'models/whisper/small.en.pt', 'beams': 1, 'frame_threshold': 25, 'audio_max_len': 30.0, 'audio_min_len': 0.0, 'min_chunk_size': 1.2, 'vac': True, 'vac_chunk_size': 0.04, 'language': 'en'}
+Using cache found in ~/.cache\torch\hub\snakers4_silero-vad_master
+<repo>\third_party\SimulStreaming\simulstreaming\whisper\simul_whisper\whisper\timing.py:42: UserWarning: Failed to launch Triton kernels, likely due to missing CUDA toolkit; falling back to a slower median kernel implementation...
+  warnings.warn(
+1 policy configs -> results\pilot-torch-simul-beam1
+20:44:19     1272-128104-s0  simulstreaming()                                                       WER  4.46%  lat  1.53s  [43s run, 41s asr]
+20:44:30     1272-128104-s1  simulstreaming()                                                       WER  4.55%  lat  1.49s  [11s run, 10s asr]
+20:45:12     1272-135031-s0  simulstreaming()                                                       WER  6.21%  lat  1.50s  [41s run, 39s asr]
+20:45:20     1272-135031-s1  simulstreaming()                                                       WER  5.00%  lat  1.54s  [8s run, 8s asr]
+20:46:04     1272-141231-s0  simulstreaming()                                                       WER  7.19%  lat  1.46s  [43s run, 41s asr]
+20:46:33     1272-141231-s1  simulstreaming()                                                       WER  7.65%  lat  1.39s  [29s run, 28s asr]
+20:47:19     1462-170138-s0  simulstreaming()                                                       WER  6.34%  lat  1.54s  [46s run, 44s asr]
+20:47:42     1462-170138-s1  simulstreaming()                                                       WER  3.70%  lat  1.48s  [22s run, 21s asr]
+20:48:24     1462-170142-s0  simulstreaming()                                                       WER  0.94%  lat  1.48s  [42s run, 40s asr]
+20:48:58     1462-170142-s1  simulstreaming()                                                       WER  3.98%  lat  1.50s  [34s run, 33s asr]
+20:49:40     1462-170145-s0  simulstreaming()                                                       WER  0.62%  lat  1.57s  [41s run, 39s asr]
+20:51:53     1673-143396-s0  simulstreaming()                                                       WER  0.69%  lat 17.39s  [133s run, 131s asr]
+20:52:40     1673-143396-s1  simulstreaming()                                                       WER  1.83%  lat  1.53s  [46s run, 44s asr]
+20:53:10     1673-143396-s2  simulstreaming()                                                       WER  3.80%  lat  1.57s  [30s run, 29s asr]
+20:53:56     1673-143397-s0  simulstreaming()                                                       WER  3.75%  lat  1.54s  [46s run, 44s asr]
+20:54:35     1673-143397-s1  simulstreaming()                                                       WER  0.75%  lat  1.60s  [40s run, 38s asr]
+20:55:17      174-168635-s0  simulstreaming()                                                       WER  1.43%  lat  1.40s  [42s run, 39s asr]
+20:55:41      174-168635-s1  simulstreaming()                                                       WER  5.52%  lat  1.43s  [24s run, 22s asr]
+20:56:22       174-50561-s0  simulstreaming()                                                       WER  5.30%  lat  1.46s  [40s run, 38s asr]
+20:56:37       174-50561-s1  simulstreaming()                                                       WER  3.96%  lat  1.61s  [15s run, 14s asr]
+
+policy                                                                       WER  lat_mean  lat_p90    RTF
+simulstreaming()                                                           3.66%      2.52     2.21   0.42
+
+wrote results\pilot-torch-simul-beam1\summary.csv

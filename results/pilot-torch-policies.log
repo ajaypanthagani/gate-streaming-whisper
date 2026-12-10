@@ -1,0 +1,56 @@
+loading {'backend': 'openai-whisper', 'model': 'small.en', 'device': 'cuda', 'fp16': False, 'beam_size': 5, 'best_of': 5, 'temperature_fallback': True, 'download_root': 'models/whisper'}
+<repo>\.venv-torch\Lib\site-packages\whisper\timing.py:42: UserWarning: Failed to launch Triton kernels, likely due to missing CUDA toolkit; falling back to a slower median kernel implementation...
+  warnings.warn(
+<repo>\.venv-torch\Lib\site-packages\whisper\timing.py:146: UserWarning: Failed to launch Triton kernels, likely due to missing CUDA toolkit; falling back to a slower DTW implementation...
+  warnings.warn(
+2 policy configs -> results\pilot-torch-policies
+<repo>\.venv-torch\Lib\site-packages\whisper\timing.py:42: UserWarning: Failed to launch Triton kernels, likely due to missing CUDA toolkit; falling back to a slower median kernel implementation...
+  warnings.warn(
+<repo>\.venv-torch\Lib\site-packages\whisper\timing.py:146: UserWarning: Failed to launch Triton kernels, likely due to missing CUDA toolkit; falling back to a slower DTW implementation...
+  warnings.warn(
+20:58:14     1272-128104-s0  gate()                                                                 WER  6.69%  lat  3.41s  [76s run, 76s asr]
+21:00:10     1272-128104-s0  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  6.32%  lat  7.01s  [117s run, 117s asr]
+21:00:28     1272-128104-s1  gate()                                                                 WER  6.06%  lat  2.57s  [18s run, 18s asr]
+21:00:58     1272-128104-s1  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  0.00%  lat  5.18s  [30s run, 30s asr]
+21:02:11     1272-135031-s0  gate()                                                                 WER  3.79%  lat  3.33s  [73s run, 73s asr]
+21:04:05     1272-135031-s0  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  4.14%  lat  8.19s  [114s run, 114s asr]
+21:04:21     1272-135031-s1  gate()                                                                 WER  5.00%  lat  3.75s  [16s run, 16s asr]
+21:04:44     1272-135031-s1  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER 21.67%  lat  4.57s  [23s run, 23s asr]
+21:05:59     1272-141231-s0  gate()                                                                 WER  3.24%  lat  3.20s  [74s run, 74s asr]
+21:08:13     1272-141231-s0  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  3.60%  lat 10.52s  [134s run, 134s asr]
+21:09:13     1272-141231-s1  gate()                                                                 WER  5.10%  lat  4.05s  [60s run, 60s asr]
+21:10:37     1272-141231-s1  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  4.59%  lat  8.82s  [83s run, 83s asr]
+21:11:48     1462-170138-s0  gate()                                                                 WER  5.76%  lat  3.02s  [72s run, 71s asr]
+21:13:48     1462-170138-s0  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  5.76%  lat  6.05s  [120s run, 120s asr]
+21:14:26     1462-170138-s1  gate()                                                                 WER  4.94%  lat  2.76s  [38s run, 38s asr]
+21:15:28     1462-170138-s1  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  3.09%  lat  6.42s  [61s run, 61s asr]
+21:16:38     1462-170142-s0  gate()                                                                 WER  0.62%  lat  2.87s  [70s run, 70s asr]
+21:18:32     1462-170142-s0  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  0.31%  lat  7.23s  [114s run, 114s asr]
+21:19:25     1462-170142-s1  gate()                                                                 WER  1.59%  lat  2.56s  [53s run, 53s asr]
+21:20:59     1462-170142-s1  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  1.59%  lat 13.25s  [94s run, 94s asr]
+21:22:06     1462-170145-s0  gate()                                                                 WER  0.93%  lat  3.00s  [67s run, 67s asr]
+21:23:52     1462-170145-s0  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  1.55%  lat 15.01s  [106s run, 106s asr]
+21:25:09     1673-143396-s0  gate()                                                                 WER  0.69%  lat 10.16s  [78s run, 78s asr]
+21:27:00     1673-143396-s0  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  1.72%  lat 10.46s  [111s run, 111s asr]
+21:28:20     1673-143396-s1  gate()                                                                 WER  1.83%  lat  5.98s  [80s run, 80s asr]
+21:30:17     1673-143396-s1  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  2.13%  lat 15.70s  [117s run, 117s asr]
+21:31:03     1673-143396-s2  gate()                                                                 WER  2.72%  lat  3.40s  [45s run, 45s asr]
+21:32:10     1673-143396-s2  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  1.63%  lat  6.14s  [67s run, 67s asr]
+21:33:37     1673-143397-s0  gate()                                                                 WER  3.44%  lat  9.12s  [87s run, 87s asr]
+21:35:30     1673-143397-s0  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  3.44%  lat 16.26s  [113s run, 113s asr]
+21:36:40     1673-143397-s1  gate()                                                                 WER  0.37%  lat  4.40s  [70s run, 69s asr]
+21:38:13     1673-143397-s1  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  0.37%  lat  5.55s  [94s run, 93s asr]
+21:39:21      174-168635-s0  gate()                                                                 WER  0.71%  lat  2.49s  [68s run, 67s asr]
+21:41:21      174-168635-s0  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  0.00%  lat  6.67s  [120s run, 120s asr]
+21:42:00      174-168635-s1  gate()                                                                 WER  4.14%  lat  2.40s  [39s run, 39s asr]
+21:43:09      174-168635-s1  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  1.38%  lat  5.62s  [69s run, 69s asr]
+21:44:14       174-50561-s0  gate()                                                                 WER  3.89%  lat  2.94s  [65s run, 65s asr]
+21:46:02       174-50561-s0  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  4.24%  lat  5.68s  [108s run, 108s asr]
+21:46:24       174-50561-s1  gate()                                                                 WER  3.96%  lat  2.70s  [22s run, 22s asr]
+21:47:06       174-50561-s1  local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)    WER  3.96%  lat  6.04s  [41s run, 41s asr]
+
+policy                                                                       WER  lat_mean  lat_p90    RTF
+gate()                                                                     2.94%      4.18     5.88   0.66
+local_agreement(dedup=overlap,min_chunk_s=1.0,n=2,use_prompt=False)        2.96%      9.28    20.44   1.03
+
+wrote results\pilot-torch-policies\summary.csv

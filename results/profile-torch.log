@@ -1,0 +1,24 @@
+<repo>\.venv-torch\Lib\site-packages\whisper\timing.py:42: UserWarning: Failed to launch Triton kernels, likely due to missing CUDA toolkit; falling back to a slower median kernel implementation...
+  warnings.warn(
+<repo>\.venv-torch\Lib\site-packages\whisper\timing.py:146: UserWarning: Failed to launch Triton kernels, likely due to missing CUDA toolkit; falling back to a slower DTW implementation...
+  warnings.warn(
+<repo>\.venv-torch\Lib\site-packages\whisper\timing.py:42: UserWarning: Failed to launch Triton kernels, likely due to missing CUDA toolkit; falling back to a slower median kernel implementation...
+  warnings.warn(
+<repo>\.venv-torch\Lib\site-packages\whisper\timing.py:146: UserWarning: Failed to launch Triton kernels, likely due to missing CUDA toolkit; falling back to a slower DTW implementation...
+  warnings.warn(
+4 streams, 391 s audio, 152 transcribe calls, mean window 6.97 s
+recogniser time 249.5 s  -> load 0.639
+decode passes 193 (1.27 per call; >1 means fallback or >1 segment)
+
+  decode (incl. its encoder)               197.0 s   79.0%  calls 193
+  word timestamps (incl. its encoder)       50.7 s   20.3%  calls 167
+  encoder (alignment pass)                  42.7 s   17.1%  calls 167
+  encoder (decoding)                        41.1 s   16.5%  calls 193
+  mel                                        1.5 s    0.6%  calls 152
+
+replay of the same windows (load = time / audio):
+  as run (greedy, fp32, word timestamps, fallback)       247.7 s  load 0.634
+  no word timestamps                                     209.7 s  load 0.537
+  no temperature fallback                                175.3 s  load 0.449
+  fp16                                                   602.4 s  load 1.542
+  fp16, no word timestamps, no fallback                  269.7 s  load 0.690

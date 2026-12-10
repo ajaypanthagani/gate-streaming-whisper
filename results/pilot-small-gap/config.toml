@@ -1,0 +1,74 @@
+# Gap-timed decoding (gap_agreement): decode when the buffer end sits in a
+# short gap between words, so its last word is whole, and commit words before
+# the gap from that one decode if Whisper is confident. Feasibility test
+# (PLAN.md): 4 s windows ending 150 ms into a gap end with a correct word 92%
+# of the time vs 67% at a random time. Same 20 streams, model and GPU as
+# configs/pilot.toml; baselines (LocalAgreement every 2 s / 1 s / 0.5 s) come
+# from results/pilot-small-edge, -pause2 and -small. No text prompt anywhere.
+# Run alone: compute is measured.
+
+[run]
+name = "pilot-small-gap"
+output_dir = "results"
+save_text = true
+
+[data]
+source = "librispeech"
+root = "data"
+split = "test-clean"
+alignments = "data/alignments/test-clean.json"
+max_stream_s = 120
+max_streams = 20
+
+[asr]
+backend = "faster-whisper"
+model = "small.en"
+device = "cuda"
+compute_type = "int8_float32"
+beam_size = 5
+temperature_fallback = true
+
+[sim]
+block_s = 0.02
+compute = "measured"
+normalizer = "whisper"
+
+# Timing only: commits still need two decodes to agree.
+[[policy]]
+name = "gap_agreement"
+gap_s = 0.15
+max_wait_s = 2.0
+conf = false
+use_prompt = false
+
+# Commit words before the gap from one decode, at two confidence thresholds.
+[[policy]]
+name = "gap_agreement"
+gap_s = 0.15
+max_wait_s = 2.0
+conf = [0.5, 0.8]
+use_prompt = false
+
+# Shorter gaps (more decodes), and a longer fallback wait (fewer decodes).
+[[policy]]
+name = "gap_agreement"
+gap_s = 0.08
+max_wait_s = 2.0
+conf = 0.5
+use_prompt = false
+
+[[policy]]
+name = "gap_agreement"
+gap_s = 0.15
+max_wait_s = 3.0
+conf = 0.5
+use_prompt = false
+
+# Drop the audio before a fully committed gap (keep 2 s): shorter decodes.
+[[policy]]
+name = "gap_agreement"
+gap_s = 0.15
+max_wait_s = 2.0
+conf = 0.5
+trim_keep_s = 2.0
+use_prompt = false

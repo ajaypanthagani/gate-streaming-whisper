@@ -1,0 +1,55 @@
+# Final test: GATE at the setting chosen on dev-clean (configs/dev_tune.toml,
+# rule fixed before running) against the baselines, on ALL of LibriSpeech
+# test-clean as 120 s long-form streams (~5.4 h). Nothing here was tuned on
+# test-clean. Reference timings: pseudo-alignment of every test-clean utterance
+# (the 204-utterance pilot file is kept as test-clean-pilot204.json).
+
+[run]
+name = "final-small-testclean"
+output_dir = "results"
+save_text = true
+
+[data]
+source = "librispeech"
+root = "data"
+split = "test-clean"
+alignments = "data/alignments/test-clean.json"
+max_stream_s = 120
+
+[asr]
+backend = "faster-whisper"
+model = "small.en"
+device = "cuda"
+compute_type = "int8_float32"
+beam_size = 5
+temperature_fallback = true
+
+[sim]
+block_s = 0.02
+compute = "measured"
+normalizer = "whisper"
+
+# GATE, chosen on dev: wait 3 s, conf 0.5, edge 0.5 s, gap 150 ms, trim 2 s
+[[policy]]
+name = "gate"
+
+[[policy]]
+name = "local_agreement"
+min_chunk_s = [1.0, 2.0]
+n = 2
+dedup = "overlap"
+use_prompt = false
+
+[[policy]]
+name = "pause_agreement"
+min_chunk_s = 2.0
+pause_s = 0.4
+keep_s = 2.0
+conf = 0.5
+conf_edge_s = 0.5
+use_prompt = false
+
+# Offline reference (whole stream decoded at the end)
+[[policy]]
+name = "fixed"
+chunk_s = 10000.0

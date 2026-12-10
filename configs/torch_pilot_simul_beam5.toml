@@ -1,0 +1,38 @@
+# SimulStreaming comparison, pilot (PLAN.md, pre-registration 8 Dec 2026).
+# SimulStreaming (third_party/SimulStreaming, commit 077ea37) with its own CLI
+# defaults and its VAD controller (--vac), beams = 5. No CIF model (none
+# exists for small.en). Run in .venv-torch.
+
+[run]
+name = "pilot-torch-simul-beam5"
+output_dir = "results"
+save_text = true
+
+[data]
+source = "librispeech"
+root = "data"
+split = "dev-clean"
+alignments = "data/alignments/dev-clean.json"
+max_stream_s = 120
+max_streams = 20
+
+[sim]
+block_s = 0.02
+compute = "measured"
+normalizer = "whisper"
+
+[asr]
+backend = "simulstreaming"
+repo = "third_party/SimulStreaming"
+model_path = "models/whisper/small.en.pt"
+beams = 5
+frame_threshold = 25
+audio_max_len = 30.0
+audio_min_len = 0.0
+min_chunk_size = 1.2
+vac = true
+vac_chunk_size = 0.04
+language = "en"
+
+[[policy]]
+name = "simulstreaming"

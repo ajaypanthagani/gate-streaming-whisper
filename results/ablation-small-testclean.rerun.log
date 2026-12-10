@@ -1,0 +1,30 @@
+loading {'backend': 'faster-whisper', 'model': 'small.en', 'device': 'cuda', 'compute_type': 'int8_float32', 'beam_size': 5, 'temperature_fallback': True}
+3 policy configs -> results\ablation-small-testclean
+17:39:45      7127-75947-s0  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=5.0,max_wait_s=2.0,use_gaps=False,use_prompt=False) WER  3.08%  lat  2.17s  [28s run, 27s asr]
+17:40:20      7127-75947-s0  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=15.0,max_wait_s=3.0,use_gaps=False,use_prompt=False) WER  4.45%  lat  3.45s  [35s run, 35s asr]
+17:41:07      7127-75947-s1  pause_agreement(conf=0.5,conf_edge_s=0.5,keep_s=2.0,min_chunk_s=2.0,pause_s=inf,use_prompt=False) WER 10.57%  lat  4.00s  [47s run, 47s asr]
+17:41:42      7127-75947-s1  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=5.0,max_wait_s=2.0,use_gaps=False,use_prompt=False) WER 10.57%  lat  4.22s  [36s run, 35s asr]
+17:42:17      7127-75947-s1  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=15.0,max_wait_s=3.0,use_gaps=False,use_prompt=False) WER 12.45%  lat  4.29s  [35s run, 35s asr]
+17:42:32      7127-75947-s2  pause_agreement(conf=0.5,conf_edge_s=0.5,keep_s=2.0,min_chunk_s=2.0,pause_s=inf,use_prompt=False) WER  4.81%  lat  2.91s  [15s run, 15s asr]
+17:42:44      7127-75947-s2  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=5.0,max_wait_s=2.0,use_gaps=False,use_prompt=False) WER  4.81%  lat  2.40s  [12s run, 12s asr]
+17:43:04      7127-75947-s2  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=15.0,max_wait_s=3.0,use_gaps=False,use_prompt=False) WER  3.85%  lat  7.51s  [20s run, 20s asr]
+17:43:44      7176-88083-s0  pause_agreement(conf=0.5,conf_edge_s=0.5,keep_s=2.0,min_chunk_s=2.0,pause_s=inf,use_prompt=False) WER  1.75%  lat  2.23s  [40s run, 40s asr]
+17:44:11      7176-88083-s0  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=5.0,max_wait_s=2.0,use_gaps=False,use_prompt=False) WER  2.63%  lat  2.07s  [26s run, 26s asr]
+17:44:39      7176-88083-s0  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=15.0,max_wait_s=3.0,use_gaps=False,use_prompt=False) WER  0.58%  lat  2.81s  [28s run, 28s asr]
+17:45:15      7176-88083-s1  pause_agreement(conf=0.5,conf_edge_s=0.5,keep_s=2.0,min_chunk_s=2.0,pause_s=inf,use_prompt=False) WER  1.49%  lat  2.93s  [37s run, 36s asr]
+17:45:33      7176-88083-s1  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=5.0,max_wait_s=2.0,use_gaps=False,use_prompt=False) WER  1.87%  lat  2.16s  [18s run, 18s asr]
+17:46:08      7176-88083-s1  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=15.0,max_wait_s=3.0,use_gaps=False,use_prompt=False) WER  1.87%  lat  3.71s  [35s run, 35s asr]
+17:46:46      7176-92135-s0  pause_agreement(conf=0.5,conf_edge_s=0.5,keep_s=2.0,min_chunk_s=2.0,pause_s=inf,use_prompt=False) WER  1.06%  lat  2.27s  [37s run, 37s asr]
+17:47:12      7176-92135-s0  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=5.0,max_wait_s=2.0,use_gaps=False,use_prompt=False) WER  3.46%  lat  2.51s  [26s run, 26s asr]
+17:47:43      7176-92135-s0  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=15.0,max_wait_s=3.0,use_gaps=False,use_prompt=False) WER  1.33%  lat  2.98s  [32s run, 31s asr]
+17:48:20      7176-92135-s1  pause_agreement(conf=0.5,conf_edge_s=0.5,keep_s=2.0,min_chunk_s=2.0,pause_s=inf,use_prompt=False) WER  6.99%  lat  2.41s  [36s run, 36s asr]
+17:48:46      7176-92135-s1  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=5.0,max_wait_s=2.0,use_gaps=False,use_prompt=False) WER  7.60%  lat  2.30s  [26s run, 26s asr]
+17:49:13      7176-92135-s1  gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=15.0,max_wait_s=3.0,use_gaps=False,use_prompt=False) WER  6.99%  lat  3.17s  [27s run, 26s asr]
+17:49:28      7176-92135-s2  pause_agreement(conf=0.5,conf_edge_s=0.5,keep_s=2.0,min_chunk_s=2.0,pause_s=inf,use_prompt=False) WER  4.03%  lat  2.35s  [15s run, 15s asr]
+
+policy                                                                       WER  lat_mean  lat_p90    RTF
+gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=15.0,max_wait_s=3.0,use_gaps=False,use_prompt=False)   2.86%      3.51     5.65   0.30
+gap_agreement(conf=0.5,edge_s=0.5,max_buffer_s=5.0,max_wait_s=2.0,use_gaps=False,use_prompt=False)   3.23%      2.39     3.50   0.28
+pause_agreement(conf=0.5,conf_edge_s=0.5,keep_s=2.0,min_chunk_s=2.0,pause_s=inf,use_prompt=False)   2.90%      2.87     4.43   0.41
+
+wrote results\ablation-small-testclean\summary.csv

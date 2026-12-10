@@ -1,0 +1,48 @@
+# AMI out-of-domain check (PLAN.md, "AMI protocol", written 9 Dec 2026 before any AMI run).
+# Natural meeting conversation, AMI test partition (16 meetings), 60 x 120 s windows chosen from the
+# annotations only (src/sasr/ami.py). mic = ihm: speaker's own headset, reference = that speaker's
+# words; mic = sdm: first array microphone, reference = all speakers' words.
+# Settings are exactly those of configs/final_test.toml (chosen on LibriSpeech dev-clean); nothing is
+# tuned on AMI. Reference word times come from AMI's forced alignment.
+
+[run]
+name = "ami-sdm"
+output_dir = "results"
+save_text = true
+save_emitted = true
+
+[data]
+source = "ami"
+root = "data/ami"
+mic = "sdm"
+max_stream_s = 120
+min_words = 60
+seed = 0
+
+[asr]
+backend = "faster-whisper"
+model = "small.en"
+device = "cuda"
+compute_type = "int8_float32"
+beam_size = 5
+temperature_fallback = true
+
+[sim]
+block_s = 0.02
+compute = "measured"
+normalizer = "whisper"
+
+[[policy]]
+name = "gate"
+
+[[policy]]
+name = "local_agreement"
+min_chunk_s = [1.0, 2.0]
+n = 2
+dedup = "overlap"
+use_prompt = false
+
+# Offline reference (whole stream decoded at the end)
+[[policy]]
+name = "fixed"
+chunk_s = 10000.0
