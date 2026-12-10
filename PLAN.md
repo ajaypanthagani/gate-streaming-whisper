@@ -1004,3 +1004,23 @@ Three independent reviewer agents; every finding checked against the sources bef
   (DEVL attributes it to decoding settings). Added Ma et al. 2020 (computation-aware latency) and the
   Scout Network (trained word-boundary decoding trigger); novelty claim narrowed to training-free;
   Whisper-Streaming's VAD mode named. Repository URL added to the conclusion.
+
+### External review (ChatGPT, 20 points; 10 Dec 2026), checked before acting. Freeze kept: no new decodes.
+New analyses of existing logs (scripts/review_checks.py -> results/review-checks.txt):
+- Latency over words recognised correctly by BOTH policies (stored latencies mapped back to reference
+  words by re-running the alignment; 0 of 1065 count mismatches): GATE - LA 1 s -0.439 s [-0.559, -0.318]
+  over 50,592 common words (paper's pooled -0.44 s), GATE - LA 2 s -2.02, GATE - Edge+pause +0.02 n.s.
+  -> the latency gain is not a word-selection effect (points 7, 8 partly).
+- Gap-window metric variants, 40-stream clean set (gap-cut-noise.jsonl): exact last word gap 48.1% vs random
+  30.7%; last two 93.4 vs 61.7; last word anywhere in the window 94.4 vs 71.2 -> the advantage is not an
+  artefact of the last-two tolerance (point 3). Low exact rates in both arms are consistent with the
+  pseudo-alignment putting the next word's start inside the gap.
+Paper changes: those two results; "commits are final, so WER counts irreversible errors: GATE within +0.03
+[-0.17, +0.23] of offline" (points 1, 4); CI bounds GATE's WER cost vs LA 1 s at 0.25 points (point 6);
+word probability = faster-whisper's mean token probability, uncalibrated (13); empty-gap-decode loss
+quantified, 0.03% of words (14); Limitations list of what was not measured (revision rates, gap
+precision/recall, full noise runs, buffer-rule sweeps, agreement/confidence-gate ablations, live run).
+Not changed, with reasons: 5 (all-213 primary was the protocol; held-out within 0.03 and reported),
+9 (AMI is the conversational test), 15 (already split policy vs system level; the critique's "beam-5
+GATE ran out of memory" is wrong, that was SimulStreaming), 20 (conclusion already scoped).
+Needs new experiments, frozen: 2, 11, 12, 16, 17, 18, 19, and commit-revision rates (1, 4).

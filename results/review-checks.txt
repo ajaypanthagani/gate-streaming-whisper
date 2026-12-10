@@ -1,0 +1,11 @@
+reference tokens 52576; alignment count mismatches 0 of 1065
+  GATE        correct-word coverage 0.9669  mean lat 2.275
+  LA 1 s      correct-word coverage 0.9686  mean lat 2.713
+  LA 2 s      correct-word coverage 0.9685  mean lat 4.302
+  Edge+pause  correct-word coverage 0.9675  mean lat 2.251
+  Offline     correct-word coverage 0.9708  mean lat 57.661
+GATE - LA 1 s: paired-word mean latency diff -0.439 s [-0.559, -0.318] over 50592 common words
+GATE - LA 2 s: paired-word mean latency diff -2.024 s [-2.136, -1.914] over 50580 common words
+GATE - Edge+pause: paired-word mean latency diff +0.021 s [-0.060, +0.103] over 50582 common words
+random  n=600  exact last word 0.307  in last two 0.617  in window at all 0.712  empty 0.000
+gap     n=593  exact last word 0.481  in last two 0.934  in window at all 0.944  empty 0.000
